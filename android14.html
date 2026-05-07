@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I Tried to Crack Android 14. Here's What I Found. | Hemant Sharma</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --white:#ffffff;
+  --off:#f9f9f7;
+  --ink:#0d0d0d;
+  --ink2:#1f1f1f;
+  --mid:#4a4a4a;
+  --muted:#888;
+  --line:#e4e4e0;
+  --red:#c41e1e;
+  --red-bg:#fff5f5;
+  --blue:#0f4c81;
+  --blue-bg:#f0f6ff;
+  --green:#166534;
+  --green-bg:#f0fdf4;
+  --amber:#92400e;
+  --amber-bg:#fffbeb;
+  --code:#0a0f1e;
+  --code-green:#6ee7b7;
+  --code-blue:#93c5fd;
+  --code-yellow:#fde68a;
+  --code-comment:#4b5563;
+  --w:680px;
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--white);
+  color:var(--ink);
+  font-family:'Instrument Sans',sans-serif;
+  font-size:18px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  padding:14px 32px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.nav-name{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.nav-tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--red);letter-spacing:.1em;text-transform:uppercase}
+
+/* ── HERO ── */
+.hero{
+  max-width:var(--w);
+  margin:0 auto;
+  padding:72px 24px 56px;
+}
+.hero-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--red);
+  margin-bottom:24px;
+  display:flex;align-items:center;gap:10px;
+}
+.hero-label::after{content:'';flex:1;height:1px;background:var(--red);opacity:.3}
+.hero h1{
+  font-family:'Fraunces',serif;
+  font-size:clamp(32px,6vw,54px);
+  font-weight:900;
+  line-height:1.08;
+  color:var(--ink);
+  margin-bottom:20px;
+  letter-spacing:-.02em;
+}
+.hero h1 em{font-style:italic;color:var(--red)}
+.hero-sub{
+  font-size:19px;
+  color:var(--mid);
+  font-weight:300;
+  margin-bottom:32px;
+  line-height:1.5;
+  max-width:560px;
+}
+.byline{
+  display:flex;align-items:center;gap:14px;
+  padding-top:24px;
+  border-top:1px solid var(--line);
+}
+.avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,var(--red),#7c1e1e);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fraunces',serif;font-size:18px;font-weight:900;color:white;
+  flex-shrink:0;
+}
+.byline-text{font-size:14px;color:var(--mid)}
+.byline-text strong{color:var(--ink);font-weight:600;display:block}
+
+/* ── DIVIDER ── */
+.divider{
+  max-width:var(--w);margin:0 auto;padding:0 24px;
+}
+.divider hr{border:none;border-top:1px solid var(--line);margin:0}
+
+/* ── BODY ── */
+.body{
+  max-width:var(--w);
+  margin:0 auto;
+  padding:48px 24px 96px;
+}
+
+.body p{color:var(--ink2);margin-bottom:24px;font-size:17.5px}
+.body p:first-of-type{font-size:19px;color:var(--ink);font-weight:500}
+
+.body h2{
+  font-family:'Fraunces',serif;
+  font-size:28px;
+  font-weight:700;
+  color:var(--ink);
+  margin:56px 0 16px;
+  letter-spacing:-.01em;
+  line-height:1.2;
+}
+.body h3{
+  font-family:'Instrument Sans',sans-serif;
+  font-size:13px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--blue);
+  margin:36px 0 12px;
+}
+
+strong{font-weight:600;color:var(--ink)}
+em{font-style:italic}
+
+/* ── STAT STRIP ── */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow:hidden;
+  margin:36px 0;
+}
+.stat{padding:24px 16px;text-align:center;border-right:1px solid var(--line)}
+.stat:last-child{border-right:none}
+.stat-n{
+  font-family:'Fraunces',serif;
+  font-size:40px;font-weight:900;
+  color:var(--red);display:block;line-height:1;
+}
+.stat-l{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--muted);
+  margin-top:6px;display:block;
+}
+
+/* ── TABLE ── */
+.tbl-wrap{
+  margin:28px 0;
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+  font-size:14px;
+}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--ink)}
+th{
+  color:white;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  text-align:left;padding:13px 16px;font-weight:500;
+}
+td{padding:13px 16px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:var(--off)}
+.bdg{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;font-weight:500;
+  padding:3px 9px;border-radius:20px;
+  white-space:nowrap;
+}
+.bg{background:var(--green-bg);color:var(--green);border:1px solid #bbf7d0}
+.ba{background:var(--amber-bg);color:var(--amber);border:1px solid #fde68a}
+.br{background:var(--red-bg);color:var(--red);border:1px solid #fecaca}
+
+/* ── CODE ── */
+.code{
+  background:var(--code);
+  border-radius:10px;
+  padding:24px 28px;
+  margin:24px 0;
+  overflow-x:auto;
+  position:relative;
+}
+.code-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--code-comment);
+  margin-bottom:12px;
+}
+.code pre{
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;line-height:1.7;
+  color:var(--code-green);white-space:pre;
+}
+.cc{color:var(--code-comment)}
+.ck{color:var(--code-blue)}
+.cs{color:var(--code-yellow)}
+.co{color:#f87171}
+
+/* ── CALLOUTS ── */
+.callout{
+  border-radius:10px;
+  padding:20px 24px;
+  margin:28px 0;
+  font-size:15.5px;
+}
+.callout-head{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.12em;
+  margin-bottom:10px;
+}
+.callout p{font-size:15px;margin-bottom:6px;color:inherit}
+.callout p:last-child{margin-bottom:0}
+.callout.blue{background:var(--blue-bg);border-left:3px solid var(--blue);color:#1e3a5f}
+.callout.blue .callout-head{color:var(--blue)}
+.callout.red{background:var(--red-bg);border-left:3px solid var(--red);color:#7f1d1d}
+.callout.red .callout-head{color:var(--red)}
+.callout.green{background:var(--green-bg);border-left:3px solid var(--green);color:#14532d}
+.callout.green .callout-head{color:var(--green)}
+.callout.amber{background:var(--amber-bg);border-left:3px solid #d97706;color:#78350f}
+.callout.amber .callout-head{color:var(--amber)}
+
+/* ── PULL QUOTE ── */
+.pullquote{
+  border-left:3px solid var(--ink);
+  padding:2px 0 2px 28px;
+  margin:40px 0;
+}
+.pullquote p{
+  font-family:'Fraunces',serif;
+  font-size:22px;font-style:italic;font-weight:300;
+  color:var(--ink2);line-height:1.45;
+  margin:0;
+}
+
+/* ── TIMELINE ── */
+.timeline{
+  margin:28px 0;
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+.tl-row{
+  display:grid;
+  grid-template-columns:180px 1fr;
+  border-bottom:1px solid var(--line);
+  font-size:14px;
+}
+.tl-row:last-child{border-bottom:none}
+.tl-row:nth-child(even){background:var(--off)}
+.tl-date{
+  padding:14px 16px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;color:var(--red);
+  font-weight:500;border-right:1px solid var(--line);
+  display:flex;align-items:center;
+  line-height:1.4;
+}
+.tl-ev{padding:14px 16px;color:var(--ink2);display:flex;align-items:center}
+
+/* ── TAKEAWAY GRID ── */
+.tk-grid{display:flex;flex-direction:column;gap:0;margin:20px 0}
+.tk{
+  display:grid;
+  grid-template-columns:48px 1fr;
+  gap:16px;
+  padding:22px 0;
+  border-bottom:1px solid var(--line);
+  align-items:start;
+}
+.tk:last-child{border-bottom:none}
+.tk-num{
+  font-family:'Fraunces',serif;
+  font-size:28px;font-weight:900;
+  color:var(--line);line-height:1.1;
+  user-select:none;
+}
+.tk h3{margin:0 0 6px;color:var(--ink);font-size:15px;font-family:'Instrument Sans',sans-serif;
+  text-transform:none;letter-spacing:0;font-weight:600}
+.tk p{font-size:15px;color:var(--mid);margin:0;line-height:1.6}
+
+/* ── SECTION RULE ── */
+.srule{
+  border:none;
+  border-top:1px solid var(--line);
+  margin:52px 0;
+}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--ink);
+  padding:48px 24px;
+  text-align:center;
+}
+.footer-inner{max-width:var(--w);margin:0 auto}
+.footer-name{
+  font-family:'Fraunces',serif;
+  font-size:22px;font-weight:700;
+  color:white;margin-bottom:8px;
+}
+.footer-sub{font-size:13px;color:#6b7280;font-family:'JetBrains Mono',monospace;letter-spacing:.05em}
+.footer-tags{
+  display:flex;flex-wrap:wrap;gap:8px;
+  justify-content:center;
+  margin-top:20px;
+}
+.footer-tag{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.08em;
+  padding:4px 10px;
+  border:1px solid #374151;
+  border-radius:20px;
+  color:#9ca3af;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hero{animation:up .65s ease both}
+.body{animation:up .65s .1s ease both}
+
+@media(max-width:620px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .stat-n{font-size:28px}
+  nav{padding:12px 16px}
+  .hero{padding:48px 16px 40px}
+  .body{padding:36px 16px 72px}
+  .tl-row{grid-template-columns:1fr}
+  .tl-date{border-right:none;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .tk{grid-template-columns:36px 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-name">hemant sharma · digital forensics</span>
+  <span class="nav-tag">CYFI 750 · Spring 2026</span>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-label">Forensic Case Study</div>
+  <h1>I Tried to Crack<br>Android 14.<br><em>Here's What I Found.</em></h1>
+  <p class="hero-sub">A deep dive into mobile forensics — deleted messages, triple-layer encryption, and the one app that stopped us cold.</p>
+  <div class="byline">
+    <div class="avatar">H</div>
+    <div class="byline-text">
+      <strong>Hemant Sharma</strong>
+      M.S. Cyber Forensics · University of Baltimore · CYFI 750 Capstone · Spring 2026
+    </div>
+  </div>
+</header>
+
+<div class="divider"><hr></div>
+
+<!-- BODY -->
+<main class="body">
+
+  <p>For my final semester capstone, my team was handed a Google Pixel 7a running Android 14 and one question: <em>What can you find?</em> No hints. No shortcuts. Just a Cellebrite UFED extraction, a Tsurugi Linux VM, and command-line tools.</p>
+
+  <p>We spent weeks analyzing 368 application directories and 6 messaging apps. What we found — and what we <strong>couldn't</strong> find — changed how I think about mobile security, digital evidence, and encryption.</p>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-n">368</span>
+      <span class="stat-l">Directories</span>
+    </div>
+    <div class="stat">
+      <span class="stat-n">9/11</span>
+      <span class="stat-l">Hypotheses Met</span>
+    </div>
+    <div class="stat">
+      <span class="stat-n">6</span>
+      <span class="stat-l">Apps Analyzed</span>
+    </div>
+  </div>
+
+  <h2>The Setup</h2>
+
+  <p><strong>Device:</strong> Google Pixel 7a · Android 14 · Security patch January 5, 2024<br>
+  <strong>Extraction:</strong> Cellebrite UFED Pro Advanced — Full File System (FFS) mode<br>
+  <strong>Environment:</strong> Tsurugi Linux VM · SQLite3 · grep · find · stat · sha256sum</p>
+
+  <div class="callout blue">
+    <div class="callout-head">🔑 Why Android 14 makes forensics harder</div>
+    <p>Android 14 uses <strong>File-Based Encryption (FBE)</strong> by default — splitting storage into Credential-Encrypted (CE) and Device-Encrypted (DE) partitions. CE storage is completely locked until the user enters their PIN. This one fact shaped every finding in this investigation.</p>
+  </div>
+
+  <h2>What We Analyzed — And What We Got</h2>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Application</th>
+          <th>What Was Recovered</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Burner App</strong></td>
+          <td>Assigned phone number + a deleted message the user tried to erase</td>
+          <td><span class="bdg bg">Fully Recovered</span></td>
+        </tr>
+        <tr>
+          <td><strong>Discord</strong></td>
+          <td>Server, channel, 5 deleted message timestamps, video call records</td>
+          <td><span class="bdg bg">Fully Recovered</span></td>
+        </tr>
+        <tr>
+          <td><strong>Facebook Messenger</strong></td>
+          <td>5 end-to-end encrypted Secret Conversation messages via fts.db index</td>
+          <td><span class="bdg ba">Partially Recovered</span></td>
+        </tr>
+        <tr>
+          <td><strong>Google Voice</strong></td>
+          <td>Full Feb 26–27 activity timeline · VoIP integration confirmed</td>
+          <td><span class="bdg bg">Fully Recovered</span></td>
+        </tr>
+        <tr>
+          <td><strong>Signal</strong></td>
+          <td>Database confirmed encrypted — zero content accessible without PIN</td>
+          <td><span class="bdg br">Encryption Barrier</span></td>
+        </tr>
+        <tr>
+          <td><strong>App Inventory</strong></td>
+          <td>20 non-stock apps identified · 16 with July 2024 update timestamps</td>
+          <td><span class="bdg bg">Fully Catalogued</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="srule">
+
+  <h2>Finding 1 — "Deleted" Is Not Gone</h2>
+
+  <p>The Burner app sent the clearest message of the whole investigation. The device user sent this on July 7, 2024:</p>
+
+  <div class="pullquote"><p>"Super duper bad message here. Delete it."</p></div>
+
+  <p>Then deleted it. We found it anyway — sitting intact in the SQLite MessageEntity table.</p>
+
+  <div class="code">
+    <div class="code-label">SQLite Query — Burner App</div>
+    <pre><span class="cc"># Query the MessageEntity table</span>
+sqlite3 burnerDatabase.db
+<span class="ck">SELECT</span> * <span class="ck">FROM</span> MessageEntity <span class="ck">WHERE</span> value <span class="ck">LIKE</span> <span class="cs">'%17203%'</span>;
+
+<span class="co">direction:      Outbound</span>
+<span class="co">text:           Super duper bad message here. Delete it.</span>
+<span class="co">state:          Delivered</span>
+<span class="co">conversationId: +19193219828</span>
+<span class="co">dateCreated:    1720381244581  →  2024-07-07</span></pre>
+  </div>
+
+  <p>SQLite doesn't immediately overwrite deleted rows — they linger in unallocated pages. WAL (Write-Ahead Log) files hold them even longer. The takeaway for investigators: <strong>always check the .db-wal and .db-shm companion files</strong>, not just the main database.</p>
+
+  <hr class="srule">
+
+  <h2>Finding 2 — Discord Hides in Plain Sight</h2>
+
+  <p>Discord doesn't use standard SQL tables. It stores everything in a proprietary <strong>key-value store</strong> — a SQLite file named simply <code>a</code> inside a per-account folder most tools never scan.</p>
+
+  <div class="code">
+    <div class="code-label">Discord KV-Store Path</div>
+    <pre><span class="cc"># The path most forensic tools miss entirely</span>
+<span class="ck">cd</span> Dump/data/data/com.discord/files/kvstorage/
+   @account.1093591737550782646
+sqlite3 a <span class="cs">"SELECT * FROM kv_cache0 LIMIT 20;"</span>
+
+<span class="co">Server:     Android Test Images</span>
+<span class="co">Channel:    #general</span>
+<span class="co">Guild ID:   622810296226152468</span>
+<span class="co">Recovered:  5 message timestamps · call activity · user IDs</span>
+<span class="co">Date range: 2024-02-08</span></pre>
+  </div>
+
+  <p>Even after server-side deletion, Discord's local cache preserved timestamps, user IDs, server metadata, and call records for months. The username <strong>ldehner505</strong> remained fully intact.</p>
+
+  <hr class="srule">
+
+  <h2>Finding 3 — Facebook's "Secret" Conversations Leaked</h2>
+
+  <p>Facebook Messenger's end-to-end encrypted Secret Conversations live in a directory most examiners never find:</p>
+
+  <div class="code">
+    <div class="code-label">Facebook Messenger — AdvancedCrypto Path</div>
+    <pre><span class="cc"># Not in the standard Messenger database</span>
+sqlite3 /data/data/com.facebook.orca/files/
+        bankAndEcho/echo/AdvancedCrypto/
+        100083016626357/fts.db
+
+<span class="ck">SELECT</span> * <span class="ck">FROM</span> messages <span class="ck">LIMIT</span> 20;
+
+<span class="co">"I made a secure chat for us."</span>
+<span class="co">"Here is your bad message. Delete it."</span>
+<span class="co">"It's been removed."</span>
+<span class="co">"Here is your malicious message."</span>
+<span class="co">"I removed it."</span></pre>
+  </div>
+
+  <p>Five messages recovered from an E2E encrypted conversation — through a <strong>full-text search index (fts.db)</strong> that Facebook maintains locally for search functionality. The messages themselves were encrypted. The index was not. This gap will likely close in future app versions.</p>
+
+  <div class="callout amber">
+    <div class="callout-head">⚠ Limitation</div>
+    <p>The storage PIN was not stored in plaintext anywhere. Facebook protects it through the Android Keystore / TEE hardware. Partial recovery was only possible because the FTS index sits outside the encrypted database.</p>
+  </div>
+
+  <hr class="srule">
+
+  <h2>Finding 4 — Signal Is Currently Unbreakable</h2>
+
+  <p>Signal represents the current ceiling of mobile forensics. The moment we tried to open its database:</p>
+
+  <div class="code">
+    <div class="code-label">Signal Database — Access Attempt</div>
+    <pre>sqlite3 databases/signal.db <span class="cs">".tables"</span>
+<span class="co">Error: file is not a database</span>
+
+file databases/signal.db
+<span class="co">signal.db: data  ← encrypted, not SQLite</span>
+
+file databases/signal-key-value.db
+<span class="co">signal-key-value.db: PGP Secret Sub-key</span></pre>
+  </div>
+
+  <div class="callout red">
+    <div class="callout-head">🔐 Triple Encryption Layer</div>
+    <p><strong>1. Signal Protocol</strong> — end-to-end encryption of all message content</p>
+    <p><strong>2. SQLCipher</strong> — 256-bit AES encryption on the entire local database</p>
+    <p><strong>3. Android 14 FBE</strong> — Credential-Encrypted storage, PIN required after first unlock</p>
+    <p style="margin-top:10px">Recovery requires: device PIN + AFU extraction, GrayKey, or Cellebrite Premium.<br>
+    Documented as a <strong>valid negative finding</strong> per NIST SP 800-101 Rev. 1.</p>
+  </div>
+
+  <hr class="srule">
+
+  <h2>Finding 5 — Three Apps Proved One Location</h2>
+
+  <p>The most powerful insight came from correlating three completely independent artifact sources that never communicated with each other:</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Artifact</th><th>Evidence</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Google Voice DB</strong></td>
+          <td>Active messaging with 910 area code (North Carolina) · Feb 2024</td>
+        </tr>
+        <tr>
+          <td><strong>Google Photos GPS</strong></td>
+          <td>Photo at 34.7168972, −76.6659333 — coastal NC · June 17, 2024</td>
+        </tr>
+        <tr>
+          <td><strong>WifiConfigStore.xml</strong></td>
+          <td>Connected to <strong>DNCR-Aquarium_Visitor</strong> WPA-PSK — NC Dept. of Natural Resources</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout green">
+    <div class="callout-head">✓ The Power of Correlation</div>
+    <p>No single artifact proves travel to North Carolina. All three together establish it beyond any reasonable doubt — from completely independent data sources. This is how real investigations are built: artifact by artifact, source by source.</p>
+  </div>
+
+  <hr class="srule">
+
+  <h2>The Full Timeline We Rebuilt</h2>
+
+  <p>Seven months of device activity — reconstructed entirely from filesystem artifacts. No server data. No cloud records. No cooperation from anyone.</p>
+
+  <div class="timeline">
+    <div class="tl-row">
+      <div class="tl-date">Jan 5, 2024</div>
+      <div class="tl-ev">Security patch applied — Android 14 build confirmed via build.prop</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-date">Jan 26 · 20:47:58</div>
+      <div class="tl-ev">Google account added — device setup timestamp established from google_account_history.db</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-date">Feb 8, 2024</div>
+      <div class="tl-ev">Discord video calls and messages — metadata preserved post-server-deletion in KV-store</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-date">Feb 26 · 15:56</div>
+      <div class="tl-ev">Google Voice activated — welcome voicemail + first outbound message to 910 NC contact</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-date">Feb 27, 2024</div>
+      <div class="tl-ev">15-message session with NC contact · 30-minute window · recovered from LegacyMsgDbInstance.db</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-date">May 2, 2024</div>
+      <div class="tl-ev">Imgur image downloads recovered from /Download directory</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-date">Jun 17, 2024</div>
+      <div class="tl-ev">Photo captured at GPS 34.7168972, −76.6659333 — coastal North Carolina</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-date">Jul 7, 2024</div>
+      <div class="tl-ev">Burner deleted message exchange recovered — "Super duper bad message here. Delete it."</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-date">Jul 27 · 20:12</div>
+      <div class="tl-ev">Stay Awake enabled in Developer Settings — Cellebrite extraction begins</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-date">Jul 28, 2024</div>
+      <div class="tl-ev">SHA256 integrity hash verified — 4e1698460550e20f3b334ae9df96ee1cd78314bdc0fe5de5</div>
+    </div>
+  </div>
+
+  <hr class="srule">
+
+  <h2>5 Lessons Every DFIR Analyst Should Know</h2>
+
+  <div class="tk-grid">
+    <div class="tk">
+      <div class="tk-num">01</div>
+      <div>
+        <h3>Check the WAL files — always</h3>
+        <p>SQLite WAL and SHM files preserve deleted data long after the main database has been updated. They're the first place to look for anything the user tried to erase.</p>
+      </div>
+    </div>
+    <div class="tk">
+      <div class="tk-num">02</div>
+      <div>
+        <h3>Learn proprietary formats</h3>
+        <p>Discord KV-store, Facebook AdvancedCrypto, Signal SQLCipher — each app invents its own storage. If you only know standard SQLite, you'll miss most of what's actually on the device.</p>
+      </div>
+    </div>
+    <div class="tk">
+      <div class="tk-num">03</div>
+      <div>
+        <h3>Document what you can't find</h3>
+        <p>Signal being inaccessible is not a failure — it's a finding. Courts need to know the boundaries of evidence as much as the evidence itself. Negative findings are real forensic output.</p>
+      </div>
+    </div>
+    <div class="tk">
+      <div class="tk-num">04</div>
+      <div>
+        <h3>Secure the PIN at seizure</h3>
+        <p>Android 14 FBE makes the device PIN the master key to almost everything. If you have legal authority to seize the device, capturing the PIN at that exact moment is the single most important action.</p>
+      </div>
+    </div>
+    <div class="tk">
+      <div class="tk-num">05</div>
+      <div>
+        <h3>Always correlate across apps</h3>
+        <p>No single artifact tells the complete story. GPS + Wi-Fi logs + messaging contacts — independently, each means nothing. Together, they proved travel to North Carolina beyond reasonable doubt.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="srule">
+
+  <p style="font-size:14px;color:var(--muted);font-style:italic">This investigation was conducted as part of CYFI 750 at the University of Baltimore under Prof. Dr. Frank Xu, Spring 2026. The forensic image is the publicly available Android 14 dataset from Digital Corpora. Team: Hemant Sharma, Martins Awofadeju, Favour Onaolapo.</p>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-name">Hemant Sharma</div>
+    <div class="footer-sub">M.S. Cyber Forensics · University of Baltimore · Targeting SOC / DFIR Analyst Roles</div>
+    <div class="footer-tags">
+      <span class="footer-tag">#Cybersecurity</span>
+      <span class="footer-tag">#DigitalForensics</span>
+      <span class="footer-tag">#DFIR</span>
+      <span class="footer-tag">#AndroidForensics</span>
+      <span class="footer-tag">#MobileForensics</span>
+      <span class="footer-tag">#OpenToWork</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
